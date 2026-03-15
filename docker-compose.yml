@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: betalent_app
+    working_dir: /var/www
+    volumes:
+      - ./app:/var/www
+    depends_on:
+      - mysql
+      - gateways
+
+  nginx:
+    image: nginx:latest
+    container_name: betalent_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./app:/var/www
+      - ./docker/nginx:/etc/nginx/conf.d
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8
+    container_name: betalent_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: betalent
+      MYSQL_USER: betalent
+      MYSQL_PASSWORD: betalent
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  gateways:
+    image: matheusprotzen/gateways-mock
+    container_name: betalent_gateways
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+
+volumes:
+  mysql_data:
